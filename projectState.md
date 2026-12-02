@@ -22,13 +22,15 @@ after every topic, and again later (spaced repetition).
 
 Home · Course · SQuiz · Study · Me
 
-- The full-screen menu opens **only** from the button under the grey text
-  "Pick today's task" on Home. No top-right toggle, no hamburger anywhere.
-- Menu panel: no images. Instead, floating/falling short study phrases picked at
-  random from a text file (e.g. "Past questions first", "Ask while you watch",
-  "Stay inside the outline").
-- Home: Hero, Our thesis, About, Metrics & Vision, What we offer, date we started,
-  light onboarding.
+- Nav is two bars, never both at once: `components/top-nav.tsx` (sticky, `md` and
+  up) and `components/bottom-nav.tsx` (below `md`). No hamburger anywhere.
+- The full-screen phrase-drift menu and its "Pick today's task" trigger are
+  **removed**. `content/study-phrases.ts` is kept for the future onboarding page.
+- Home (`/`): intentionally blank.
+- The pitch (Hero, Our thesis, About, Metrics & Vision, What we offer, started
+  date) lives at `/about`.
+- Me (`/me`): "Haven't seen you around" box with Sign up / Log in. Shown for every
+  device until a real device/user check exists; both buttons are inert for now.
 - Course: requires Level. Lists courses; selecting one expands it as a tree of
   topics for that level and locks it in globally. Users can add extra courses
   (carry-over students) but always keep one primary course.
@@ -47,6 +49,16 @@ Home · Course · SQuiz · Study · Me
 | 2026-11-16 | Menu: clip-path fullscreen reveal (from the Hyperiux immersive nav), triggered by an in-page button, not a header toggle. |
 | 2026-11-16 | Memory (dev process): `projectState.md` = decisions/state; `todo.md` = phased checklist. Deja indexes session history. |
 | 2026-11-16 | App data (Phase 1): `localStorage` + React context for onboarding/level/primary course. No auth, no backend yet. Revisit when Study/SQuiz need real user data. |
+| 2026-11-18 | **Home is the app; the pitch moved to `/about`.** `/` = main interface. `/about` = the old Home content, one CTA back to `/`. Linked from the Home header; the menu stays at 5 items. |
+| 2026-11-18 | **Nav by breakpoint.** `<md` → bottom nav + Home's own header. `md`–`lg` → top nav, icons only. `lg`+ → top nav with labels. `xl`+ → wider top-nav container (`max-w-7xl`). Top nav is `components/top-nav.tsx` using shadcn `NavigationMenu`; never both bars at once. |
+| 2026-11-25 | **Menu removed.** `/` is blank; `components/site-menu.tsx` deleted. Bars replace it. `/me` shows the new-device sign-up box. Onboarding page deferred — user chose to ship it as blank for now, not as a live page. |
+
+## Open requests
+
+- User pasted a shadcn navbar demo (Sheet + ResizablePanelGroup + NavigationMenu) wanting it as the navbar. Not built: `components/ui/` is empty, it imports 6 components that don't exist, its `Button` is imported twice (won't compile), and it carries a hamburger — banned by the nav rules above.
+- **Resolved:** user asked for the mobile bottom navbar instead. Built as `components/bottom-nav.tsx` — 5 sections, `md:hidden`, mounted in `app/layout.tsx`. Rewritten without framer-motion (CSS width/opacity transition) and without the pasted demo's 6 placeholder items.
+- **Top nav built too** — `components/top-nav.tsx`, tablet/desktop/smart-display only. The shadcn CLI's `add navigation-menu` wrote `import { cn } from "cn"` and added an unrelated `cn@0.5.2` dependency; both were corrected (`@/lib/utils`, package removed). Do not re-run `add` blindly.
+- **Next up (asked, not built):** the onboarding page. It should reuse the old menu's phrase-drift look (hence `content/study-phrases.ts` is still here) with no nav links, since the bars cover navigation. `/me`'s Sign up and Log in are inert until then.
 
 ## Conventions
 
@@ -80,11 +92,10 @@ Home · Course · SQuiz · Study · Me
     additions for `--font-sans`, `--font-mono`, `--radius-lg/xl`, and a
     `ski-fall` keyframe for the menu phrases.
   - Open Sans wired via `next/font/google` in `app/layout.tsx`.
-- **Phase 1 — Home + menu built.** `app/page.tsx` (hero, thesis, about,
-  metrics & vision, what we offer, started date) and
-  `components/site-menu.tsx` (the "Pick today's task" block + GSAP clip-path
-  fullscreen menu, no hamburger, falling phrases from `content/study-phrases.ts`).
-  Placeholder pages exist for `/course`, `/squiz`, `/study`, `/me`.
+- **Phase 1 — done, then restructured (2026-11-18 → 2026-11-25).** The original
+  Home pitch now lives at `/about` (`app/about/page.tsx`). `/` is blank,
+  `components/site-menu.tsx` is deleted, and `/me` carries the "Haven't seen you
+  around" sign-up box. Placeholder pages remain for `/course`, `/squiz`, `/study`.
 - **Verified:** `npm run dev` on port 3000; `/`, `/course`, `/squiz`, `/study`,
   `/me` all return 200.
 - **Phase 1 extras — done.** Dark mode toggle (`components/theme-toggle.tsx`,

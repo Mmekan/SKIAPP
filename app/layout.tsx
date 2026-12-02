@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Open_Sans } from "next/font/google";
+import { BottomNav } from "@/components/bottom-nav";
+import { TopNav } from "@/components/top-nav";
 import "./globals.css";
 
 const openSans = Open_Sans({
@@ -29,8 +31,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       {/* suppressHydrationWarning: browser extensions (e.g. Grammarly) inject attributes onto <body> */}
-      <body suppressHydrationWarning className="min-h-full flex flex-col">
+      <body suppressHydrationWarning className="min-h-full flex flex-col pb-20 md:pb-0">
+        <TopNav />
         {children}
+        <BottomNav />
       </body>
     </html>
   );
